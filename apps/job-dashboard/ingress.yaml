@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: job-scraper-dashboard
+  namespace: job-scraper
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`jobs.omer-lab.com`)
+      kind: Rule
+      services:
+        - name: job-scraper-dashboard
+          port: 3000
+  tls:
+    secretName: omer-lab-wildcard-tls

@@ -1,0 +1,35 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vaultwarden
+  namespace: vaultwarden
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: vaultwarden
+      version: ">=0.36.0"
+      sourceRef:
+        kind: HelmRepository
+        name: guerzon
+        namespace: flux-system
+  values:
+    domain: "https://vault.omer-lab.com"
+    websocket:
+      enabled: true
+      address: "0.0.0.0"
+      port: 3012
+    storage:
+      data:
+        name: vaultwarden-data
+        size: 15Gi
+        class: local-hdd
+        accessMode: ReadWriteOnce
+    database:
+      type: postgresql
+      existingSecret: vaultwarden-db-secret
+      existingSecretKey: database-url
+    service:
+      type: ClusterIP
+    ingress:
+      enabled: false

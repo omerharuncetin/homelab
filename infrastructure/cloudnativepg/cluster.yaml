@@ -1,0 +1,202 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+    name: homelab-postgres
+    namespace: databases
+spec:
+    instances: 1
+    storage:
+        size: 100Gi
+        storageClass: local-hdd
+    walStorage:
+        size: 20Gi
+        storageClass: local-hdd
+    bootstrap:
+        initdb:
+            database: job_scraper
+            owner: postgres
+            secret:
+                name: postgres-superuser-secret
+            postInitApplicationSQL:
+                - CREATE DATABASE hindsight_db;
+                - CREATE DATABASE nextcloud;
+                - CREATE DATABASE paperless;
+                - CREATE DATABASE vaultwarden;
+                - GRANT ALL PRIVILEGES ON DATABASE job_scraper TO job_scraper_user;
+                - GRANT ALL PRIVILEGES ON DATABASE hindsight_db TO hindsight_user;
+                - GRANT ALL PRIVILEGES ON DATABASE nextcloud TO nextcloud_user;
+                - GRANT ALL PRIVILEGES ON DATABASE paperless TO paperless_user;
+                - GRANT ALL PRIVILEGES ON DATABASE vaultwarden TO vaultwarden_user;
+    postgresql:
+        parameters:
+            max_connections: "300"
+            shared_buffers: 256MB
+            effective_cache_size: 1GB
+            wal_level: replica
+    managed:
+        roles:
+            - name: nextcloud_user
+              ensure: present
+              login: true
+              passwordSecret:
+                  name: nextcloud-db-secret
+            - name: hindsight_user
+              ensure: present
+              login: true
+              passwordSecret:
+                  name: hindsight-db-secret
+            - name: job_scraper_user
+              ensure: present
+              login: true
+              passwordSecret:
+                  name: job-scraper-db-secret
+            - name: paperless_user
+              ensure: present
+              login: true
+              passwordSecret:
+                  name: paperless-db-secret
+            - name: vaultwarden_user
+              ensure: present
+              login: true
+              passwordSecret:
+                  name: vaultwarden-db-secret
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: nextcloud-db-secret
+    namespace: databases
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:LffeNLjwhAoGBMjVmDI=,iv:D4CE/06AZjYwyfK6yKiC6/jYm9u4OCJW97q/I/Vup+A=,tag:TDbcvoembZTCXQL9J9Es2A==,type:str]
+    password: ENC[AES256_GCM,data:Z8nwUtFprhNno0mBIiczMYUKzYA=,iv:dE9Kc8jPK0UauliUo+KxEwTwXCva8DVXPAdGRie9gb4=,tag:UF2BvJlYCMeJsaVJzMSFsg==,type:str]
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: hindsight-db-secret
+    namespace: databases
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:iXZRtMnPwPlAkYujPc8=,iv:fsOz8qm+NfoxzOzlq29XdjLgyMr0ifugh/BVs8x2dJo=,tag:HB4f5jOsAovzoOWYQz2lVQ==,type:str]
+    password: ENC[AES256_GCM,data:jEDpvGRudl59X0iKQxgymE5EOAA=,iv:tniuefzzeC+jG1vEhNj7Rv8O9GoF0Epy3CiQ4Gvmekw=,tag:Q6J7SCqvHQ/GfnZr5+olyw==,type:str]
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: job-scraper-db-secret
+    namespace: databases
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:Dl8Pn4sHI8HQiNpYXEYLTQ==,iv:fWbYsZlyKBxIZCMx87XjsVhUdPk+UxPDXkScAXv65rU=,tag:5mxC0SarMhT3czUKVy2EHA==,type:str]
+    password: ENC[AES256_GCM,data:yHJlbNxxx4ZK2nwgIq7zc21NgqY0,iv:JsurSD6MXvTVUjH0YHiY3VV6ca2TyayJETVPARV8S6o=,tag:AnhPbVD43BrI7tpipO3KpQ==,type:str]
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: paperless-db-secret
+    namespace: databases
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:cN/dTbup7VmLI1e/1eU=,iv:BhQofSh5HND8JRxDASot+SOPuQo8V9h6EIe+TBrYWaA=,tag:Canem7NxcOeQfaaV7qpwUg==,type:str]
+    password: ENC[AES256_GCM,data:yKAHQwZzJC7tXTjpe6k7bJBoa/Y=,iv:7zBTwD84v/Sgb97nESQtLSMMrZMZ+jEIkJkRiYYKmvg=,tag:DSoPk9pVsmtk2sAMZmExgg==,type:str]
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: vaultwarden-db-secret
+    namespace: databases
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:KpT80p4l0QNWl4YYT9FG9Q==,iv:s0ih4lfrqlLq3EoS4B10H8L1TJpjgXvxPNBED0ysAGU=,tag:AY+E/5+zPdN/+/KI8VECPA==,type:str]
+    password: ENC[AES256_GCM,data:WfbS+9yuvxObcl+zQiKRupeRusAkYA==,iv:689PZTPXXgMPIxLo3P6pjm1f+l/DqI0QonEuO4OyjIo=,tag:VoOwVcoGir6XFt8Z4a9rwA==,type:str]
+sops:
+    age:
+        - recipient: age179wjt4rkcz4gy47qq565xveskpdqgn67ghfsac4r39n5wf3ju4gqml8u4g
+          enc: |
+              -----BEGIN AGE ENCRYPTED FILE-----
+              YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKNjBON0pvZkhtcmxnelVH
+              VEo1RGNhZlUvZTlqSTdsMUlVMXRLVDBFenpJClZsRHJJSUFiV2RSQ2lBY1RDOXBw
+              cmQ1L2x2YWMrYW1sdXZnb0dOTlZEa3cKLS0tIDJaeURwVGdMTjBDN3g1L29NK2gr
+              STNjSStSS1hjcjQwMXZVK3hUMVNzTm8KjwKvnWzlWz21JvPk8jvDSnCzN0SI1vne
+              Mw8GWpLhm0jbmgMWzGdEy15jbGS6WvFO/v4x1sPyD8w92e+lQkCxcQ==
+              -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-05-21T22:49:30Z"
+    mac: ENC[AES256_GCM,data:ktNJHIWntCPOIDVepE3MKRJW+QRPidil1S56rtJdmX7R9KY8iivNahXN3CX2bBapk1NXMdcsmDtbmHrGchvNHRE2QrGRR/wEJdPqQypyfCk9JHINNLaNFAlFnjqMoHSJMwiqPCgQqbVBJ54QbWFpidaHBuAuP6EJcm+LcRtDCos=,iv:jketKe3Lyx+T2n2fbGw4KgZK9hcfGXjohlQ6MoSJXBY=,tag:ld/aDrMWs4kqnMmG71El3Q==,type:str]
+    encrypted_regex: ^(data|stringData)$
+    version: 3.12.2

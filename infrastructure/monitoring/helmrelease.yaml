@@ -1,0 +1,131 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-prometheus-stack
+  namespace: monitoring
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: kube-prometheus-stack
+      version: ">=58.0.0"
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+        namespace: flux-system
+  install:
+    timeout: 10m
+    crds: Create
+  upgrade:
+    timeout: 10m
+    crds: CreateReplace
+  values:
+    alertmanager:
+      enabled: false
+
+    # ── Prometheus ──────────────────────────────────────────────────────────────
+    prometheus:
+      prometheusSpec:
+        retention: 7d
+        retentionSize: "8GB"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "200m"
+          limits:
+            memory: "1500Mi" # 1.5GB hard cap
+            cpu: "1000m"
+        scrapeInterval: "30s"
+        evaluationInterval: "30s"
+        storageSpec:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: local-ssd
+              accessModes: [ReadWriteOnce]
+              resources:
+                requests:
+                  storage: 10Gi
+        serviceMonitorSelectorNilUsesHelmValues: false
+        podMonitorSelectorNilUsesHelmValues: false
+
+    # ── Grafana ─────────────────────────────────────────────────────────────────
+    grafana:
+      enabled: true
+
+      admin:
+        existingSecret: "grafana-admin-creds"
+        userKey: admin-user
+        passwordKey: admin-password
+
+      initChownData:
+        enabled: false
+      podSecurityContext:
+        fsGroup: 472
+        runAsUser: 472
+        runAsGroup: 472
+      resources:
+        requests:
+          memory: "512Mi"
+          cpu: "500m"
+        limits:
+          memory: "1500Mi"
+          cpu: "1000m"
+      persistence:
+        enabled: true
+        storageClassName: local-ssd
+        size: 2Gi
+      ingress:
+        enabled: false
+      dashboardProviders:
+        dashboardproviders.yaml:
+          apiVersion: 1
+          providers:
+            - name: default
+              orgId: 1
+              folder: Homelab
+              type: file
+              disableDeletion: false
+              editable: true
+              options:
+                path: /var/lib/grafana/dashboards/default
+      dashboards:
+        default:
+          kubernetes-cluster:
+            gnetId: 7249
+            revision: 1
+            datasource: Prometheus
+          node-exporter:
+            gnetId: 1860
+            revision: 37
+            datasource: Prometheus
+          cnpg:
+            gnetId: 20417
+            revision: 1
+            datasource: Prometheus
+          traefik:
+            gnetId: 17346
+            revision: 7
+            datasource: Prometheus
+    nodeExporter:
+      enabled: true
+    prometheus-node-exporter:
+      resources:
+        requests:
+          memory: "32Mi"
+          cpu: "10m"
+        limits:
+          memory: "64Mi"
+          cpu: "100m"
+      extraArgs:
+        - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker|var/lib/kubelet|run/k3s)($|/)
+        - --collector.diskstats.ignored-devices=^(ram|loop|fd|(h|s|v)d[a-z]|nvme\\d+n\\d+p\\d+)$
+    kubeStateMetrics:
+      enabled: true
+    kube-state-metrics:
+      resources:
+        requests:
+          memory: "32Mi"
+          cpu: "10m"
+        limits:
+          memory: "128Mi"
+          cpu: "100m"

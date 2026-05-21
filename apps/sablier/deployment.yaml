@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sablier
+  namespace: sablier
+  labels:
+    app: sablier
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sablier
+  template:
+    metadata:
+      labels:
+        app: sablier
+    spec:
+      serviceAccountName: sablier
+      containers:
+        - name: sablier
+          image: acouvreur/sablier:1.8.0
+          args:
+            - start
+            - --provider.name=kubernetes
+            - --server.port=10000
+            - --sessions.default-duration=5m
+            - --sessions.expiration-interval=20s
+            - --logging.level=debug
+          ports:
+            - containerPort: 10000
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sablier
+  namespace: sablier
+spec:
+  selector:
+    app: sablier
+  ports:
+    - name: http
+      port: 10000
+      targetPort: 10000

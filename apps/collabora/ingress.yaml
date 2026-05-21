@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: collabora
+  namespace: collabora
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: collabora-sablier-blocking@kubernetescrd
+    cert-manager.io/cluster-issuer: "homelab-ca-issuer"
+spec:
+  tls:
+    - hosts:
+        - collabora.omer-lab.com
+      secretName: collabora-tls
+  rules:
+    - host: collabora.omer-lab.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: collabora
+                port:
+                  number: 9980

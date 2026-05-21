@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: anytype-data
+  namespace: anytype
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-hdd
+  resources:
+    requests:
+      storage: 50Gi

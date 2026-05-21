@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars and fill in real values
+# terraform.tfvars is gitignored — never commit it
+gitea_admin_username = "username"
+gitea_admin_password = "password"
+gitea_admin_email    = "email"
+postgre_password     = "postgre_password"

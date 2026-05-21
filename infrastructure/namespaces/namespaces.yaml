@@ -1,0 +1,115 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: databases
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cnpg-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tailscale
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: adguard
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vaultwarden
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nextcloud
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: overleaf
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hindsight
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: job-scraper
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: anytype
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: homepage
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea-actions
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: home-assistant
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sablier
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: collabora
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paperless
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stirling-pdf
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pgadmin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gotify
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: anki

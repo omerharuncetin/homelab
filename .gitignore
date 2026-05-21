@@ -1,0 +1,13 @@
+# Private Keys & Secrets
+*.key
+*.agekey
+.env
+secret.yaml
+!*.sops.yaml  # Ignore secrets except the ones ending in .sops.yaml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+*.tfplan

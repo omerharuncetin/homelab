@@ -1,0 +1,33 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: hindsight
+  namespace: hindsight
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`hindsight.omer-lab.com`) && (Path(`/api/version`) || Path(`/api/health`) || Path(`/api/metrics`))
+      kind: Rule
+      priority: 20
+      middlewares:
+        - name: sablier-blocking
+          namespace: hindsight
+        - name: strip-api-only
+          namespace: hindsight
+      services:
+        - name: hindsight-api
+          port: 8888
+    - match: Host(`hindsight.omer-lab.com`)
+      kind: Rule
+      priority: 1
+      middlewares:
+        - name: sablier-blocking
+          namespace: hindsight
+        - name: websocket
+          namespace: hindsight
+      services:
+        - name: hindsight-ui
+          port: 9999
+  tls:
+    secretName: omer-lab-wildcard-tls

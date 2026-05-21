@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anki-sync-server
+  namespace: anki
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anki-sync-server
+  template:
+    metadata:
+      labels:
+        app: anki-sync-server
+    spec:
+      containers:
+        - name: anki-sync-server
+          image: anki-server:25.09.4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: TZ
+              value: "Europe/Berlin"
+            - name: SYNC_USER1
+              valueFrom:
+                secretKeyRef:
+                  name: anki-credentials
+                  key: SYNC_USER1
+          resources:
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: anki-data
+              mountPath: /anki_data
+      volumes:
+        - name: anki-data
+          persistentVolumeClaim:
+            claimName: anki-data

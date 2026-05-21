@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hindsight
+  namespace: hindsight
+  labels:
+    app: hindsight
+    sablier.enable: "true"
+    sablier.group: hindsight
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: hindsight
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: hindsight
+        sablier.enable: "true"
+        sablier.group: hindsight
+    spec:
+      containers:
+        - name: hindsight
+          image: ghcr.io/vectorize-io/hindsight:latest
+          ports:
+            - name: api
+              containerPort: 8888
+            - name: ui
+              containerPort: 9999
+          envFrom:
+            - secretRef:
+                name: hindsight-secret
+          env:
+            - name: HINDSIGHT_API_DATABASE_URL
+              value: postgresql://hindsight_user:$(POSTGRES_PASSWORD)@homelab-postgres-rw.databases.svc.cluster.local:5432/hindsight_db
+            - name: HINDSIGHT_API_PORT
+              value: "8888"
+            - name: HINDSIGHT_UI_PORT
+              value: "9999"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"

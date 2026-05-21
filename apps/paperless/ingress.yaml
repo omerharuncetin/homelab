@@ -1,0 +1,19 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: paperless
+  namespace: paperless
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`paperless.omer-lab.com`)
+      kind: Rule
+      middlewares:
+        - name: sablier-blocking
+          namespace: paperless
+      services:
+        - name: paperless
+          port: 8000
+  tls:
+    secretName: omer-lab-wildcard-tls

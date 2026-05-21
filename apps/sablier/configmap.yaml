@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sablier-config
+  namespace: sablier
+data:
+  config.yaml: |
+    provider:
+      name: kubernetes
+    server:
+      port: 10000
+    sessions:
+      defaultDuration: 5m
+      expiration:
+        interval: 20s
+    logging:
+      level: info

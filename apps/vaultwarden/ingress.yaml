@@ -1,0 +1,46 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: vaultwarden-http
+  namespace: vaultwarden
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`vault.omer-lab.com`)
+      kind: Rule
+      middlewares:
+        - name: https-redirect
+          namespace: vaultwarden
+      services:
+        - name: vaultwarden
+          port: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: vaultwarden-https
+  namespace: vaultwarden
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`vault.omer-lab.com`)
+      kind: Rule
+      middlewares:
+        - name: vaultwarden-headers
+          namespace: vaultwarden
+      services:
+        - name: vaultwarden
+          port: 80
+    - match: Host(`vault.omer-lab.com`) && PathPrefix(`/notifications/hub`)
+      kind: Rule
+      middlewares:
+        - name: websocket
+          namespace: vaultwarden
+      services:
+        - name: vaultwarden
+          port: 3012
+  tls:
+    secretName: omer-lab-wildcard-tls

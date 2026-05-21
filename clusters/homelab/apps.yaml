@@ -1,0 +1,312 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-anytype
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-storage
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/anytype
+  prune: true
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-sablier
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/sablier
+  prune: true
+  wait: true
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-collabora
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: app-sablier
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/collabora
+  prune: true
+  wait: true
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-hindsight
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-cloudnativepg
+    - name: infra-traefik
+    - name: app-sablier
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/hindsight
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-nextcloud
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-storage
+    - name: infra-cloudnativepg
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: app-collabora
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/nextcloud
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-vaultwarden
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-storage
+    - name: infra-cloudnativepg
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/vaultwarden
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-home-assistant
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-storage
+    - name: infra-traefik
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/home-assistant
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-paperless
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-cloudnativepg
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: app-sablier
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/paperless
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-stirling-pdf
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: app-sablier
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/stirling-pdf
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-pgadmin
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: infra-cloudnativepg
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/pgadmin
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-job-dashboard
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+    - name: infra-cloudnativepg
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/job-dashboard
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-gotify
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/gotify
+  prune: true
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-anki
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  dependsOn:
+    - name: infra-namespaces
+    - name: infra-traefik
+    - name: infra-cert-manager-issuers
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/anki
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

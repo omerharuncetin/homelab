@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anytype
+  namespace: anytype
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anytype
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: anytype
+    spec:
+      containers:
+        - name: anytype
+          image: ghcr.io/grishy/any-sync-bundle:latest
+          env:
+            - name: ANY_SYNC_BUNDLE_INIT_EXTERNAL_ADDRS
+              value: "omer-lab.com:33010"
+          ports:
+            - containerPort: 33010
+              protocol: TCP
+              hostPort: 33010
+            - containerPort: 33020
+              protocol: UDP
+              hostPort: 33020
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: anytype-data

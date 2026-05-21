@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-blocking
+  namespace: stirling-pdf
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      group: stirling
+      sessionDuration: 5m
+      dynamic:
+        displayName: "Stirling PDF is starting..."
+        refreshFrequency: 5s
+        showDetails: true
+        theme: hacker-terminal

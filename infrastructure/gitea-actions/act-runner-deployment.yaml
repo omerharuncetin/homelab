@@ -1,0 +1,108 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: act-runner-data
+  namespace: gitea-actions
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-ssd
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: act-runner-docker-data
+  namespace: gitea-actions
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-hdd
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: act-runner
+  namespace: gitea-actions
+  labels:
+    app: act-runner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: act-runner
+  template:
+    metadata:
+      labels:
+        app: act-runner
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: runner
+          image: gitea/act_runner:v0.5.0
+          securityContext:
+            runAsUser: 1000
+          env:
+            - name: GITEA_INSTANCE_URL
+              value: "https://git.omer-lab.com"
+            - name: GITEA_RUNNER_REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: act-runner-secret
+                  key: token
+            - name: DOCKER_HOST
+              value: tcp://localhost:2375
+            - name: SSL_CERT_FILE
+              value: /etc/ssl/certs/mkcert-rootCA.pem
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: runner-data
+              mountPath: /data
+            - name: mkcert-ca-vol
+              mountPath: /etc/ssl/certs/mkcert-rootCA.pem
+              subPath: rootCA.pem
+            - name: runner-data
+              mountPath: /.cache
+              subPath: cache
+        - name: dind
+          image: docker:24.0-dind
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: ""
+          securityContext:
+            privileged: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m 
+              memory: 512Mi
+          volumeMounts:
+            - name: docker-data
+              mountPath: /var/lib/docker
+      volumes:
+        - name: runner-data
+          persistentVolumeClaim:
+            claimName: act-runner-data
+        - name: docker-data
+          persistentVolumeClaim:
+            claimName: act-runner-docker-data
+        - name: mkcert-ca-vol
+          configMap:
+            name: mkcert-ca
